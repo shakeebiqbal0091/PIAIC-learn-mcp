@@ -71,3 +71,7 @@ I worked through this by testing the server in MCP Inspector first, then connect
 I want to learn how to build more advanced MCP servers with additional tools, resources, and prompts.
 
 I also want to understand authentication, error handling, and how MCP servers can connect AI agents to external APIs, databases, and business workflows.
+
+- What I learned: How to build, deploy, and connect a remote MCP server to AI clients.
+- What was hard: Understanding client-server connections; I overcame this by testing with MCP Inspector before testing Claude and ChatGPT.
+- What I will learn next: Advanced MCP tools, resources, prompts, authentication, and API integrations.
