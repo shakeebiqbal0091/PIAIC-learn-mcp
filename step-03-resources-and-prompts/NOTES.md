@@ -40,6 +40,37 @@ Sources: [Prompts spec](https://modelcontextprotocol.io/specification/2026-07-28
 [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview),
 [Claude announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more).
 
+## Tool, resource or prompt?
+
+The test: who should decide to use it? The model (tool), the person or app (resource), or the person
+starting a task (prompt).
+
+| Feature | Primitive | Why | Move? |
+| --- | --- | --- | --- |
+| `list_notes` | Tool | The model chooses the filters while answering a question. Listed resources cannot be filtered by the model. | Keep |
+| `get_note` | Tool | Reads the same data as `note://{id}`, but the model can call it itself. It may not be able to open a resource. | Keep, although it duplicates the resource on purpose |
+| `create_note` | Tool | It changes data. | Keep |
+| `delete_note` | Tool | It changes data and cannot be undone, so clients should be able to ask first. | Keep |
+| `note://{id}` and `resources/list` | Resource | Read-only data a person can choose to attach. | Keep |
+| List-changed notification | Neither | A protocol message that says the resource list is out of date. | Not applicable |
+| `summarize_notes` | Prompt | A task a person starts on purpose. | Make it a skill in step 10 |
+
+## Suggestions
+
+Nothing has to move now. Three gaps are worth closing, none of them built yet:
+
+1. **Add a `since` date to `list_notes`.** The prompt asks for the last 7 days, but the tool cannot
+   filter by date, so the model filters by hand and sees at most 50 notes. This is a new argument,
+   not a new tool.
+2. **Add an account resource, such as `account://{customer}/notes`.** Reps want to attach an
+   account's notes, and today they attach them one at a time. It needs a consistent customer name or
+   ID first, because names are free text.
+3. **Move `summarize_notes` to a skill in step 10.** The model could then start the review when
+   someone asks for it in ordinary words. Keep the prompt until the clients you support load skills.
+
+Also check in step 04: there is no sign-in yet, so anyone with the URL can read, create and delete
+notes, through tools and resources alike.
+
 ## Reflection
 
 - What I learned:
