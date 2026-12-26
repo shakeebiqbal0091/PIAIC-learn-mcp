@@ -138,6 +138,6 @@ because Workers KV is eventually consistent. Run `npx @modelcontextprotocol/insp
 
 ## Reflection
 
-- What I learned: I learned how MCP resources and resource templates expose stored data through URIs, and how MCP prompts provide reusable instructions. I also learned that tools, resources, and prompts have different purposes and that client support can vary.
-- What was hard and how I got past it: The difficult part was verifying resources and prompts across different MCP clients. Claude could discover and read resources, but its interface did not expose prompt listing or invocation. I used MCP Inspector to independently verify `prompts/list` and `prompts/get` against the live server and documented the client limitation.
-- What I will learn next on my own: I will explore MCP authentication and authorization, understand how clients securely connect to MCP servers, and learn how to protect tools and resources from unauthorized access.
+* **What I learned:** I learned how MCP shares saved data using simple links (resources) and gives reusable instructions (prompts). I also learned that tools, resources, and prompts each have their own job, and not every app supports them the same way.
+* **What was hard and how I got past it:** It was tricky to test everything across different apps. Claude could find and read the saved data, but its screen didn't show a way to see or use the prompts. To fix this, I used the MCP Inspector tool to test the prompts directly on the live server and wrote down what Claude was missing.
+* **What I will learn next on my own:** Next, I'll look into MCP security—how apps safely connect to servers and how to lock down tools and data so unauthorized people can't access them.
