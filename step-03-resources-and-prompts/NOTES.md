@@ -137,3 +137,14 @@ because Workers KV is eventually consistent. Run `npx @modelcontextprotocol/insp
 - What I learned: MCP resources and resource templates expose stored data through URIs; prompts provide reusable task instructions; prompt generation and workflow execution are different.
 - Claude could not invoke the prompt directly in the tested chat.
 - The user-facing **+** menu was not verified, so Claude's ability to select the prompt through that interface remains untested. This is not evidence of a server defect.
+
+
+### Claude connector verification
+
+- `list_notes`: Passed through the live Claude connector.
+- Resource discovery: Passed. Claude discovered `note://note_8202746668598-f0f3496f`.
+- Resource reading: Passed. Claude returned the complete resource contents.
+- Prompt discovery: Not available in the current Claude connector interface.
+- Prompt invocation: Not available in the current Claude connector interface.
+- Prompt functionality was independently verified against the production endpoint using MCP Inspector (`prompts/list` and `prompts/get` with `tag=call`).
+- All Claude checks were read-only. No notes were created, edited, or deleted.
