@@ -40,32 +40,36 @@ Sources: [Prompts spec](https://modelcontextprotocol.io/specification/2026-07-28
 [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview),
 [Claude announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more).
 
-### Step 03 client verification
+## Client verification
 
-- MCP Inspector successfully discovered the `summarize_notes` prompt through `prompts/list`.
-- MCP Inspector successfully generated its instructions through `prompts/get`.
-- Claude's `Shakeeb-03-MCP` connector exposed the four tools but did not expose prompt listing or
-  retrieval in the tested chat.
-- Claude explicitly confirmed it did not execute or simulate the prompt.
-- Prompt support in the Claude interface has not been verified yet. MCP prompts are meant to be
-  chosen by the user, so the model not fetching one does not show that Claude lacks prompt support.
-  I still need to check the **+** menu (**Add from Shakeeb-03-MCP**) for the note resources and the
-  `summarize_notes` prompt. Nothing here points to a server defect.
+All checks below ran against the live server,
+`https://learn-mcp-step-03.shakeebiqbals.workers.dev/mcp`.
 
-## ChatGPT: resources and prompts
+### Claude (connector `Shakeeb-03-MCP`)
 
-**Status: pending. I have not tested this in ChatGPT yet.**
+- `list_notes`: passed.
+- Resource discovery: passed. Claude listed `note://note_8202746668598-f0f3496f`.
+- Resource reading: passed. Claude returned the full note: customer, category, saved time and text.
+- Prompt discovery and invocation: not available in the tested Claude chat. Claude could list and read
+  resources, but had no way to list or run MCP prompts, so `summarize_notes` could not be discovered
+  or invoked there. Claude did not simulate a result.
+- All Claude checks were read-only. No notes were created, edited or deleted.
 
-The server is added to ChatGPT as a custom MCP server from **Plugins**. To check:
+This is a difference in client support, not a server defect: the same prompt works through the MCP
+Inspector (below).
 
-1. Open a new chat with the Step 03 plugin turned on.
-2. Look for a way to attach a note (`note://{id}`) or to choose the `summarize_notes` prompt.
-3. Ask for this week's account notes and see which tools ChatGPT calls.
+### MCP Inspector
 
-ChatGPT observation: _pending_
+- `prompts/list` returned `summarize_notes` with its optional `tag` argument.
+- `prompts/get` with `tag=call` returned the prompt's instructions.
 
-If ChatGPT offers neither resources nor prompts, the evidence for them comes from the MCP Inspector,
-which the submission checklist allows, and the notes tools remain the way to reach the same data.
+### ChatGPT
+
+**Screenshot testing in ChatGPT was intentionally skipped. ChatGPT was not tested for this step.**
+
+As the step 03 submission checklist allows, the MCP Inspector results above are the alternative
+evidence for the prompt. The notes tools remain the way to reach the same data in any client that
+supports MCP tools.
 
 ## Tool, resource or prompt?
 
@@ -134,17 +138,6 @@ because Workers KV is eventually consistent. Run `npx @modelcontextprotocol/insp
 
 ## Reflection
 
-- What I learned: MCP resources and resource templates expose stored data through URIs; prompts provide reusable task instructions; prompt generation and workflow execution are different.
-- Claude could not invoke the prompt directly in the tested chat.
-- The user-facing **+** menu was not verified, so Claude's ability to select the prompt through that interface remains untested. This is not evidence of a server defect.
-
-
-### Claude connector verification
-
-- `list_notes`: Passed through the live Claude connector.
-- Resource discovery: Passed. Claude discovered `note://note_8202746668598-f0f3496f`.
-- Resource reading: Passed. Claude returned the complete resource contents.
-- Prompt discovery: Not available in the current Claude connector interface.
-- Prompt invocation: Not available in the current Claude connector interface.
-- Prompt functionality was independently verified against the production endpoint using MCP Inspector (`prompts/list` and `prompts/get` with `tag=call`).
-- All Claude checks were read-only. No notes were created, edited, or deleted.
+- What I learned: I learned how MCP resources and resource templates expose stored data through URIs, and how MCP prompts provide reusable instructions. I also learned that tools, resources, and prompts have different purposes and that client support can vary.
+- What was hard and how I got past it: The difficult part was verifying resources and prompts across different MCP clients. Claude could discover and read resources, but its interface did not expose prompt listing or invocation. I used MCP Inspector to independently verify `prompts/list` and `prompts/get` against the live server and documented the client limitation.
+- What I will learn next on my own: I will explore MCP authentication and authorization, understand how clients securely connect to MCP servers, and learn how to protect tools and resources from unauthorized access.
