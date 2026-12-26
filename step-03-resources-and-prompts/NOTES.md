@@ -1,4 +1,4 @@
-Live URL: https://learn-mcp-step-03.shakeebiqbals.workers.dev/mcp (not deployed yet: confirm after prompt 6)
+Live URL: https://learn-mcp-step-03.shakeebiqbals.workers.dev/mcp
 
 # Step 03 notes
 
@@ -40,6 +40,33 @@ Sources: [Prompts spec](https://modelcontextprotocol.io/specification/2026-07-28
 [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview),
 [Claude announcement](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more).
 
+### Step 03 client verification
+
+- MCP Inspector successfully discovered the `summarize_notes` prompt through `prompts/list`.
+- MCP Inspector successfully generated its instructions through `prompts/get`.
+- Claude's `Shakeeb-03-MCP` connector exposed the four tools but did not expose prompt listing or
+  retrieval in the tested chat.
+- Claude explicitly confirmed it did not execute or simulate the prompt.
+- Prompt support in the Claude interface has not been verified yet. MCP prompts are meant to be
+  chosen by the user, so the model not fetching one does not show that Claude lacks prompt support.
+  I still need to check the **+** menu (**Add from Shakeeb-03-MCP**) for the note resources and the
+  `summarize_notes` prompt. Nothing here points to a server defect.
+
+## ChatGPT: resources and prompts
+
+**Status: pending. I have not tested this in ChatGPT yet.**
+
+The server is added to ChatGPT as a custom MCP server from **Plugins**. To check:
+
+1. Open a new chat with the Step 03 plugin turned on.
+2. Look for a way to attach a note (`note://{id}`) or to choose the `summarize_notes` prompt.
+3. Ask for this week's account notes and see which tools ChatGPT calls.
+
+ChatGPT observation: _pending_
+
+If ChatGPT offers neither resources nor prompts, the evidence for them comes from the MCP Inspector,
+which the submission checklist allows, and the notes tools remain the way to reach the same data.
+
 ## Tool, resource or prompt?
 
 The test: who should decide to use it? The model (tool), the person or app (resource), or the person
@@ -71,8 +98,42 @@ Nothing has to move now. Three gaps are worth closing, none of them built yet:
 Also check in step 04: there is no sign-in yet, so anyone with the URL can read, create and delete
 notes, through tools and resources alike.
 
+## How to run it
+
+From `step-03-resources-and-prompts/`:
+
+```bash
+npm ci
+npm run typecheck
+npm test         # Vitest in the Workers runtime
+npm run dev      # local server; the MCP endpoint is the printed URL plus /mcp
+```
+
+To deploy (this replaces only the `learn-mcp-step-03` Worker, which uses its own KV namespace,
+`learn-mcp-step-03-notes`):
+
+```bash
+npx cf auth login    # approve in the browser
+npm run deploy
+```
+
+To check resources and prompts without a chat client, use the MCP Inspector CLI against the live URL
+(or a local `/mcp` URL):
+
+```bash
+npx @modelcontextprotocol/inspector@latest --cli <url> --transport http --method resources/templates/list
+npx @modelcontextprotocol/inspector@latest --cli <url> --transport http --method resources/list
+npx @modelcontextprotocol/inspector@latest --cli <url> --transport http --method resources/read --uri "note://<id>"
+npx @modelcontextprotocol/inspector@latest --cli <url> --transport http --method prompts/list
+npx @modelcontextprotocol/inspector@latest --cli <url> --transport http --method prompts/get --prompt-name summarize_notes --prompt-args tag=call
+```
+
+`resources/list` shows only notes that exist, and a new note can take about a minute to appear
+because Workers KV is eventually consistent. Run `npx @modelcontextprotocol/inspector@latest` without
+`--cli` for the web interface, with its Resources and Prompts tabs.
+
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: MCP resources and resource templates expose stored data through URIs; prompts provide reusable task instructions; prompt generation and workflow execution are different.
+- Claude could not invoke the prompt directly in the tested chat.
+- The user-facing **+** menu was not verified, so Claude's ability to select the prompt through that interface remains untested. This is not evidence of a server defect.
